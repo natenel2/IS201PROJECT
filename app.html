@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173b47">
+  <title>Paper Toss — Classroom Challenge</title>
+  <style>
+    :root { color-scheme: light; --ink:#18343b; --teal:#12b8a6; --cream:#fffaf0; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; padding:clamp(16px,4vw,48px); display:grid; place-items:center; color:var(--ink); font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif; background:radial-gradient(ellipse at 50% -15%,#467a76 0,#193b47 46%,#102a37 100%); }
+    .game { width:min(100%,1120px); padding:clamp(16px,3vw,32px); border:1px solid #ffffff20; border-radius:30px; background:linear-gradient(145deg,#f5f4e9,#e7efe5); box-shadow:0 30px 90px #061b2c80,inset 0 1px #ffffffb0; }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:22px; margin:0 2px 20px; }
+    .brand { display:flex; align-items:center; gap:14px; }
+    .brand-icon { width:54px;height:54px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,#ffe18c,#ffb84e);font-size:1.7rem;box-shadow:0 6px 14px #ad702b30; }
+    .eyebrow { margin:0 0 4px; color:#68847c; font-size:.69rem; font-weight:900; letter-spacing:.18em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(1.65rem,4vw,2.55rem); letter-spacing:-.055em; line-height:1; }
+    .stats { display:flex; gap:9px; }
+    .stat { min-width:100px; padding:10px 15px; border:1px solid #d7e1d8; border-radius:17px; background:#fffefa; box-shadow:0 5px 14px #294c3c0c; text-align:left; }
+    .stat span { display:block; color:#7c928a; font-size:.62rem; font-weight:900; letter-spacing:.13em; text-transform:uppercase; }
+    .stat strong { display:block; margin-top:2px; font-size:1.55rem; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+    #score { color:#118c7e; }
+    .board { position:relative; overflow:hidden; border:5px solid #fff; border-radius:23px; background:#dce9df; box-shadow:0 12px 30px #18343b20,0 2px 0 #c9d6c8; }
+    canvas { display:block; width:100%; aspect-ratio:16/9; cursor:crosshair; touch-action:none; }
+    .overlay { position:absolute; inset:0; display:grid; place-items:center; padding:20px; background:#142e3b75; backdrop-filter:blur(6px); transition:opacity .25s; }
+    .overlay.hidden { opacity:0; pointer-events:none; }
+    .card { max-width:410px; padding:30px 34px; border:1px solid #fff; border-radius:26px; background:linear-gradient(145deg,#fffef9,#edf5e9); box-shadow:0 20px 55px #102c3760; text-align:center; }
+    .card .emoji { font-size:2.7rem; }
+    .card h2 { margin:5px 0 8px; font-size:1.65rem; }
+    .card p { margin:0 0 18px; color:#607770; line-height:1.5; }
+    button { border:0; border-radius:999px; padding:13px 28px; color:#083f43; background:linear-gradient(135deg,#7be0bb,#20c4a5); font:inherit; font-weight:950; cursor:pointer; box-shadow:0 5px 0 #13917d,0 10px 20px #13917d35; transition:transform .16s,filter .16s; }
+    button:hover { filter:brightness(1.05);transform:translateY(-2px); }
+    .hint { margin:15px 4px 0; display:flex; justify-content:space-between; gap:12px; color:#6b8179; font-size:.78rem; font-weight:700; }
+    .hint strong { color:#2e6158; }
+    .hint a { color:#118c7e; text-decoration:none; font-weight:900; }
+    .hint a:hover { text-decoration:underline; }
+    @media(max-width:700px) { body{padding:12px}.game{padding:14px;border-radius:22px}.top{align-items:stretch;flex-direction:column}.brand{justify-content:center}.stats{width:100%}.stat{flex:1;min-width:0;padding:8px 10px}.board{border-width:3px;border-radius:16px}.hint{font-size:.7rem} }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <header class="top">
+      <div class="brand"><div class="brand-icon" aria-hidden="true">🗑️</div><div><p class="eyebrow">CLASSROOM ARCADE · 10 SHOTS</p><h1>Paper Toss</h1></div></div>
+      <div class="stats" aria-label="Game scores">
+        <div class="stat"><span>Score</span><strong id="score">0</strong></div>
+        <div class="stat"><span>Shots left</span><strong id="shotsLeft">10</strong></div>
+        <div class="stat"><span>Best</span><strong id="best">0</strong></div>
+      </div>
+    </header>
+    <section class="board" aria-label="Classroom paper toss game">
+      <canvas id="scene" width="960" height="540" aria-label="Aim with your mouse and click to toss a paper ball into the trash can"></canvas>
+      <div class="overlay" id="overlay"><div class="card"><div class="emoji">🗑️</div><h2 id="cardTitle">Ready to toss?</h2><p id="cardText">Point to where you want the paper ball to land, then click to launch. You have 10 shots; every ball in the bin is worth 5 points.</p><button id="start">Start game</button></div></div>
+    </section>
+    <div class="hint">
+      <span>🖱️ Aim with your mouse · Click to shoot</span>
+      <span><strong>10 shots</strong> · <strong>+5</strong> per basket · <a href="fromscratch.html">← Back to Michael Jordan Page</a></span>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const canvas=document.getElementById('scene'), ctx=canvas.getContext('2d');
+      const scoreEl=document.getElementById('score'), shotsEl=document.getElementById('shotsLeft'), bestEl=document.getElementById('best');
+      const overlay=document.getElementById('overlay'), startBtn=document.getElementById('start');
+      let score=0, best=Number(localStorage.getItem('paperTossBest')||0), shotsLeft=10, playing=false, last=0, aim={x:790,y:355}, ball=null, message='', messageTime=0, particles=[];
+      bestEl.textContent=best;
+      const W=960,H=540, bin={x:735,y:355,w:110,h:125};
+      function classroom(){
+        ctx.fillStyle='#e7f1e9';ctx.fillRect(0,0,W,H);
+        const wall=ctx.createLinearGradient(0,0,0,322);wall.addColorStop(0,'#e7f3e8');wall.addColorStop(1,'#c5dfd3');ctx.fillStyle=wall;ctx.fillRect(0,0,W,322);
+        ctx.fillStyle='#f6f3dc';ctx.fillRect(0,0,W,15);
+        ctx.fillStyle='#8fb6a5';ctx.fillRect(45,53,235,150);ctx.fillRect(680,52,230,150);
+        for(const x of [45,680]){ctx.fillStyle='#d9eff0';ctx.fillRect(x+8,61,219,133);ctx.fillStyle='#fff4c4';ctx.beginPath();ctx.arc(x+180,91,22,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x+112,61,6,133);ctx.fillRect(x+8,121,219,6);ctx.fillStyle='#729787';ctx.fillRect(x-6,198,247,10);}
+        ctx.fillStyle='#a87a50';ctx.fillRect(348,45,275,168);ctx.fillStyle='#28594f';ctx.fillRect(357,54,257,148);
+        ctx.fillStyle='#edf0d1';ctx.font='bold 20px Trebuchet MS';ctx.fillText('TODAY',375,88);ctx.font='17px Trebuchet MS';ctx.fillText('Be curious!',375,122);ctx.fillText('Be kind.',375,150);ctx.strokeStyle='#f0d080';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(378,166);ctx.lineTo(470,166);ctx.stroke();
+        const floor=ctx.createLinearGradient(0,322,0,540);floor.addColorStop(0,'#e3c998');floor.addColorStop(1,'#bd9360');ctx.fillStyle=floor;ctx.fillRect(0,322,W,218);ctx.fillStyle='#b78d5c';ctx.fillRect(0,322,W,8);
+        ctx.strokeStyle='#c6a575';ctx.lineWidth=2;for(let y=380;y<550;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}for(let x=-50;x<W+100;x+=160){ctx.beginPath();ctx.moveTo(480+(x-480)*.25,330);ctx.lineTo(x,540);ctx.stroke()}
+        ctx.fillStyle='#9a6845';ctx.fillRect(170,324,250,25);ctx.fillStyle='#b98356';ctx.fillRect(185,349,220,82);ctx.fillStyle='#89583a';ctx.fillRect(198,430,16,72);ctx.fillRect(376,430,16,72);ctx.fillStyle='#d6e0d2';ctx.fillRect(207,310,55,14);ctx.fillStyle='#567d74';ctx.fillRect(272,309,40,15);
+        ctx.save();ctx.fillStyle='#304c52';ctx.beginPath();ctx.ellipse(bin.x+bin.w/2,bin.y+bin.h,bin.w*.57,13,0,0,Math.PI*2);ctx.fill();
+        const metal=ctx.createLinearGradient(bin.x,bin.y,bin.x+bin.w,bin.y);metal.addColorStop(0,'#34545d');metal.addColorStop(.28,'#7899a0');metal.addColorStop(.55,'#42666e');metal.addColorStop(1,'#294951');ctx.fillStyle=metal;ctx.beginPath();ctx.moveTo(bin.x+10,bin.y);ctx.lineTo(bin.x+bin.w-10,bin.y);ctx.lineTo(bin.x+bin.w-22,bin.y+bin.h);ctx.lineTo(bin.x+22,bin.y+bin.h);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#739198';ctx.fillRect(bin.x+18,bin.y+18,9,75);ctx.fillRect(bin.x+49,bin.y+20,8,84);ctx.fillRect(bin.x+78,bin.y+18,8,74);
+        ctx.fillStyle='#314d52';ctx.beginPath();ctx.ellipse(bin.x+bin.w/2,bin.y+3,bin.w/2,14,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#172e33';ctx.beginPath();ctx.ellipse(bin.x+bin.w/2,bin.y+3,bin.w*.39,8,0,0,Math.PI*2);ctx.fill();ctx.restore();
+      }
+      function paper(x,y,r=13){ctx.save();ctx.translate(x,y);ctx.rotate(.3);ctx.shadowColor='#243b3540';ctx.shadowBlur=8;ctx.shadowOffsetY=3;ctx.fillStyle='#fffdf4';ctx.strokeStyle='#d3d4c8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-r*.8,-r*.3);ctx.lineTo(-r*.35,-r*.9);ctx.lineTo(r*.2,-r*.72);ctx.lineTo(r*.8,-r*.25);ctx.lineTo(r*.58,r*.58);ctx.lineTo(-r*.1,r*.78);ctx.lineTo(-r*.75,r*.35);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+      function launchVector(){const frames=40,gravity=.32,cx=bin.x+bin.w/2,openingY=bin.y+5;let targetX=aim.x,targetY=aim.y;if(Math.abs(targetX-cx)<48&&targetY>bin.y-24&&targetY<bin.y+24){targetX=cx;targetY=openingY}const dx=targetX-125,dy=targetY-405;return {vx:dx/frames,vy:dy/frames-gravity*(frames-1)/2,frames,gravity}}
+      function drawAim(){if(!playing||ball)return;const v=launchVector();let x=125,y=405,vx=v.vx,vy=v.vy;ctx.save();ctx.fillStyle='#fffdf4cc';for(let i=0;i<v.frames;i++){x+=vx;y+=vy;vy+=v.gravity;if(i%3===0){ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill()}}ctx.restore();paper(125,405,15)}
+      function draw(){classroom();drawAim();if(ball)paper(ball.x,ball.y,ball.r);particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/30);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;if(messageTime>0){ctx.fillStyle='#fffaf0';ctx.font='900 28px Trebuchet MS';ctx.textAlign='center';ctx.fillText(message,bin.x+bin.w/2,bin.y-20);ctx.textAlign='left'}}
+      function pointer(e){const r=canvas.getBoundingClientRect();aim.x=(e.clientX-r.left)/r.width*W;aim.y=(e.clientY-r.top)/r.height*H;}
+      canvas.addEventListener('pointermove',pointer);
+      function moveBin(){bin.x=500+Math.random()*360;bin.y=280+Math.random()*65}
+      function finishShot(){ball=null;moveBin();if(shotsLeft<=0)end()}
+      canvas.addEventListener('pointerdown',e=>{pointer(e);if(!playing||ball)return;const v=launchVector();ball={x:125,y:405,vx:v.vx,vy:v.vy,gravity:v.gravity,frames:v.frames,elapsed:0,r:14,inBin:false};shotsLeft--;shotsEl.textContent=shotsLeft;});
+      function burst(x,y){for(let i=0;i<24;i++){const a=Math.PI*2*i/24,s=2+Math.random()*5;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,life:28+Math.random()*12,size:2+Math.random()*3,color:['#ffe07b','#65dfb6','#fffaf0','#ff9f70'][i%4]})}}
+      function awardBasket(entryY){burst(bin.x+bin.w/2,bin.y-8);ball.inBin=true;ball.elapsed=ball.frames;ball.x=bin.x+bin.w/2;ball.y=entryY;ball.vx=0;ball.vy=0;score+=5;scoreEl.textContent=score;message='+5 points!';messageTime=50;if(score>best){best=score;bestEl.textContent=best;localStorage.setItem('paperTossBest',best)}}
+      function end(){playing=false;document.getElementById('cardTitle').textContent='All shots taken!';document.getElementById('cardText').textContent=`You scored ${score} points. Ready for another round?`;startBtn.textContent='Play again';overlay.classList.remove('hidden')}
+      function tick(now){const dt=Math.min((now-last)/16.67,2);last=now;
+        if(ball&&playing){ball.elapsed+=dt;
+          if(ball.inBin){ball.y+=3.2*dt;ball.x+=(bin.x+bin.w/2-ball.x)*Math.min(1,.12*dt);if(ball.elapsed>=ball.frames+50)finishShot()}
+          else if(ball.missed){
+            if(ball.onGround){ball.groundWait+=dt;if(ball.groundWait>=24)finishShot()}
+            else{ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vy+=ball.gravity*dt;if(ball.x<ball.r){ball.x=ball.r;ball.vx=0}if(ball.x>W-ball.r){ball.x=W-ball.r;ball.vx=0}if(ball.y>=505){ball.y=505;ball.vx=0;ball.vy=0;ball.onGround=true;ball.groundWait=0}}
+          }
+          else{const oldX=ball.x,oldY=ball.y;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vy+=ball.gravity*dt;
+            const mouthY=bin.y+5, crossedMouth=oldY<mouthY&&ball.y>=mouthY&&ball.vy>0;
+            const crossT=crossedMouth?(mouthY-oldY)/(ball.y-oldY):0;
+            const crossX=oldX+(ball.x-oldX)*crossT;
+            const offset=crossX-(bin.x+bin.w/2),edge=Math.abs(offset);
+            if(crossedMouth&&edge<42){awardBasket(mouthY)}
+            else if(crossedMouth&&edge<55){
+              const rollingIn=offset*ball.vx<0&&ball.vy>Math.abs(ball.vx)*.5;
+              if(rollingIn)awardBasket(mouthY+5);
+              else{ball.x=crossX;ball.y=mouthY-15;ball.vx=Math.sign(offset||1)*Math.max(2,Math.abs(ball.vx)*.7);ball.vy=-Math.max(2,Math.abs(ball.vy)*.5);ball.missed=true}
+            }
+            else if(ball.elapsed>=ball.frames){ball.missed=true;ball.vy=Math.max(ball.vy,1.5)}
+          }
+        }if(messageTime>0)messageTime-=dt;particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.15*dt;p.life-=dt});draw();requestAnimationFrame(tick)}
+      startBtn.addEventListener('click',()=>{score=0;shotsLeft=10;ball=null;particles=[];message='';scoreEl.textContent='0';shotsEl.textContent='10';playing=true;last=performance.now();overlay.classList.add('hidden')});
+      draw();requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

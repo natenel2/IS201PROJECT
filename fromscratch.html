@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Michael Jordan: The Greatest of All Time - Nate Nelson</title>
+    <link rel="stylesheet" href="css/fromscratch.css">
+</head>
+<body id="top">
+
+    <!-- Div 1: Navigation -->
+    <div class="nav-bar">
+        <a href="#stats-section">Jump to MJ Career Data</a>
+        <a href="app.html">Play Paper Toss Game</a>
+        <a href="index.html">Back to Professional Résumé</a>
+    </div>
+
+    <!-- Div 2: Header -->
+    <div class="header-box">
+        <h1>The Greatest of All Time: Michael Jordan</h1>
+        <p>Unmatched Dominance, Championship Legacy, and Career Analytics</p>
+    </div>
+
+    <!-- Div 3: Nested List & Custom Image -->
+    <div class="content-card">
+        <h2>Why Michael Jordan Is the Undisputed G.O.A.T.</h2>
+        <p>From his six undefeated NBA Finals appearances to his relentless two-way dominance, Michael Jordan set the ultimate standard for greatness in basketball:</p>
+        
+        <!-- Unordered list embedded inside an ordered list -->
+        <ol>
+            <li><strong>Unrivaled Championship &amp; Scoring Dominance</strong>
+                <ul>
+                    <li>6-0 record in the NBA Finals with 6 Finals MVP awards (never let a series reach Game 7)</li>
+                    <li>10 NBA scoring titles and highest career regular-season scoring average in NBA history (30.1 PPG)</li>
+                    <li>5 Regular Season MVP awards and 14 NBA All-Star selections</li>
+                </ul>
+            </li>
+            <li><strong>Elite Two-Way Excellence</strong>
+                <ul>
+                    <li>1988 NBA Defensive Player of the Year (winning MVP and DPOY in the same season)</li>
+                    <li>9-time NBA All-Defensive First Team selection and 3-time NBA steals leader</li>
+                    <li>Locked down opposing perimeter stars while carrying the primary offensive load</li>
+                </ul>
+            </li>
+            <li><strong>Clutch Mentality &amp; Cultural Impact</strong>
+                <ul>
+                    <li>Iconic game-winners including "The Shot" (1989), the "Flu Game" (1997), and "The Last Shot" (1998)</li>
+                    <li>Transformed basketball into a global phenomenon and built the iconic Jordan Brand</li>
+                </ul>
+            </li>
+        </ol>
+
+        <!-- Michael Jordan image -->
+        <figure class="jordan-feature">
+            <img src="assets/img/Michael-Jordan-1988.jpg.webp" alt="Michael Jordan in a Chicago Bulls uniform going up for a shot at the basket" style="display:block;width:260px;max-width:100%;height:auto;border-radius:12px;">
+            <figcaption>Michael Jordan, 1988 — NBA MVP &amp; Defensive Player of the Year</figcaption>
+        </figure>
+    </div>
+
+    <!-- Div 3: Embedded YouTube Video -->
+    <div class="content-card">
+        <h2> Michael Jordan Career Highlights</h2>
+        <p>Watch the defining dunks, fadeaways, and clutch moments that cemented MJ's legacy:</p>
+        <iframe width="560" height="315" src="https://www.youtube.com/embed/jbW4f60dCNA?si=4eTfM3D0uhXS9h7Z" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+
+    <!-- Div 3: Live Interactive Tableau Visualization -->
+    <div class="content-card" id="stats-section">
+        <h2>Michael Jordan Career Analytics</h2>
+        <p>Explore Michael Jordan's scoring, playoff dominance, and career milestones below:</p>
+
+        <div class='tableauPlaceholder' id='viz1796965145187' style='position: relative;max-width:920px;margin:0 auto'><noscript><a href='#'><img alt='Michael Jordan - The G.O.A.T. ' src='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;Mi&#47;MichaelJordanDashboard&#47;MJDashboard&#47;1_rss.png' style='border: none' /></a></noscript><object class='tableauViz' style='display:none;'><param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' /> <param name='embed_code_version' value='3' /> <param name='site_root' value='' /><param name='name' value='MichaelJordanDashboard&#47;MJDashboard' /><param name='tabs' value='no' /><param name='toolbar' value='yes' /><param name='static_image' value='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;Mi&#47;MichaelJordanDashboard&#47;MJDashboard&#47;1.png' /> <param name='animate_transition' value='yes' /><param name='display_static_image' value='yes' /><param name='display_spinner' value='yes' /><param name='display_overlay' value='yes' /><param name='display_count' value='yes' /><param name='language' value='en-US' /></object></div>
+        <script type='text/javascript'>
+            var divElement = document.getElementById('viz1796965145187');
+            var vizElement = divElement.getElementsByTagName('object')[0];
+            var vizWidth = Math.min(divElement.offsetWidth, 920);
+            vizElement.style.width = vizWidth + 'px';
+            vizElement.style.height = Math.round(vizWidth * 795 / 1366) + 'px';
+            var scriptElement = document.createElement('script');
+            scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+            vizElement.parentNode.insertBefore(scriptElement, vizElement);
+        </script>
+    </div>
+
+    <!-- Div 4: Footer with On-Page Anchor back to top -->
+    <div class="footer-box">
+        <p><a href="#top">Back to Top ↑</a> | <a href="index.html">Professional Résumé</a> | <a href="app.html">Paper Toss App</a></p>
+    </div>
+
+</body>
+</html>
